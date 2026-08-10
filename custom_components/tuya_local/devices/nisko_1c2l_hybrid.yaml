@@ -1,0 +1,56 @@
+name: Nisko 1-Curtain 2-Light Hybrid
+products:
+  - id: 97phshdewox2fr6v
+    manufacturer: Nisko
+entities:
+  - entity: cover
+    name: Curtain
+    class: curtain
+    dps:
+      - id: 1
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+      # The device never reports position, so this DP must not be named
+      # "position", otherwise the cover is stuck in "closed" state.
+      - id: 2
+        type: integer
+        name: broken_position
+  - entity: switch
+    name: Light 1
+    dps:
+      - id: 103
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Light 2
+    dps:
+      - id: 102
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Panel Backlight
+    category: config
+    icon: "mdi:led-on"
+    dps:
+      - id: 15
+        type: boolean
+        name: switch
+  - entity: select
+    name: Motor Direction
+    category: config
+    dps:
+      - id: 16
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Reverse

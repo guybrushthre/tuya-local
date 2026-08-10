@@ -1,0 +1,77 @@
+name: Nisko 2-Curtain 2-Light Hybrid
+products:
+  - id: 9su7fu99loxpdjup
+    manufacturer: Nisko
+entities:
+  - entity: cover
+    name: Curtain 1
+    class: curtain
+    dps:
+      - id: 1
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+  - entity: cover
+    name: Curtain 2
+    class: curtain
+    dps:
+      - id: 4
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+  - entity: switch
+    name: Light 1
+    dps:
+      - id: 103
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Light 2
+    dps:
+      - id: 102
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Panel Backlight
+    category: config
+    icon: "mdi:led-on"
+    dps:
+      - id: 15
+        type: boolean
+        name: switch
+  - entity: select
+    name: Curtain 1 Direction
+    category: config
+    dps:
+      - id: 16
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Reverse
+  - entity: select
+    name: Curtain 2 Direction
+    category: config
+    dps:
+      - id: 17
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Reverse

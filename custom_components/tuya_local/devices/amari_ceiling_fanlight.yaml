@@ -1,9 +1,12 @@
-name: Ceiling fan
+name: Ceiling fan with light
 products:
-  - id: zjqqpvhra3ep0fpk
+  - id: zjqqpvhra3ep0fpk      # replace with YOUR device's product id if it differs
     manufacturer: Hoenofly
     model: Smart Amari
 entities:
+  # --- Light (tunable white) -------------------------------------------------
+  # The spec only exposes switch_led / bright_value / temp_value — there is NO
+  # colour_data or scene_data DP, so this is a white + colour-temperature light.
   - entity: light
     dps:
       - id: 20
@@ -23,58 +26,57 @@ entities:
           max: 1000
         mapping:
           - target_range:
-              min: 3000
-              max: 5000
-            step: 500
-            invert: true
-  - entity: time
-    translation_key: timer
+              min: 2700
+              max: 6500
+            # If warm/cool comes out reversed, add:  invert: true
+
+  # --- Light mode (work_mode) ------------------------------------------------
+  # work_mode lists colour/scene/music but the device has no data DP for them,
+  # so it is exposed as a select rather than as light color modes.
+  - entity: select
+    name: Light mode
     category: config
+    icon: "mdi:palette"
     dps:
-      - id: 26
-        type: integer
-        optional: true
-        name: second
-        range:
-          min: 0
-          max: 86399
-  - entity: text
-    name: Light control
-    hidden: true
-    dps:
-      - id: 28
+      - id: 21
         type: string
-        optional: true
-        name: value
+        name: option
+        mapping:
+          - dps_val: white
+            value: White
+          - dps_val: colour
+            value: Colour
+          - dps_val: scene
+            value: Scene
+          - dps_val: music
+            value: Music
+
+  # --- Fan -------------------------------------------------------------------
   - entity: fan
-    translation_only_key: fan_with_presets
     dps:
       - id: 60
         type: boolean
         name: switch
+      - id: 62
+        type: integer
+        name: speed
+        range:
+          min: 1
+          max: 6
       - id: 61
         type: string
         name: preset_mode
         mapping:
-          - dps_val: Natural
-            value: nature
-          - dps_val: Normal
-            value: normal
-          - dps_val: Sleep
-            value: sleep
-          - dps_val: WakeUp
-            value: fresh
-      - id: 62
-        type: integer
-        optional: true
-        name: speed
-        range:
-          min: 1
-          max: 100
+          - dps_val: fresh
+            value: Fresh
+          - dps_val: nature
+            value: Nature
       - id: 63
         type: string
         optional: true
-        name: direction
+        name: direction   # device already reports forward/reverse, no mapping needed
+
+  # --- Fan countdown timer ---------------------------------------------------
   - entity: number
     name: Fan timer
     translation_key: timer
@@ -88,4 +90,15 @@ entities:
         unit: min
         range:
           min: 0
-          max: 540
+          max: 480
+
+  # --- Fan beep --------------------------------------------------------------
+  - entity: switch
+    name: Beep
+    category: config
+    icon: "mdi:volume-high"
+    dps:
+      - id: 66
+        type: boolean
+        name: switch
+

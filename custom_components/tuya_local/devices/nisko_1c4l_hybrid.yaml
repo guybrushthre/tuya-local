@@ -1,0 +1,55 @@
+name: Nisko HW-W-1C4L Hybrid
+products:
+  - id: zhpfrgxlmkganyci
+    manufacturer: Nisko
+entities:
+  - entity: cover
+    class: curtain
+    dps:
+      - id: 1
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+      # The device never reports position, so this DP must not be named
+      # "position", otherwise the cover is stuck in "closed" state.
+      - id: 2
+        type: integer
+        name: broken_position
+  - entity: switch
+    name: Switch 1
+    dps:
+      - id: 103
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Switch 2
+    dps:
+      - id: 102
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Switch 3
+    dps:
+      - id: 105
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Switch 4
+    dps:
+      - id: 104
+        type: boolean
+        name: switch
+  - entity: switch
+    name: Panel Backlight
+    category: config
+    icon: "mdi:led-on"
+    dps:
+      - id: 15
+        type: boolean
+        name: switch

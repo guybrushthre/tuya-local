@@ -1,0 +1,165 @@
+name: Triple roller shutter
+products:
+  - id: sphes2ngc0tigx4t
+    model: HW-W-3C
+entities:
+  - entity: cover
+    name: Shutter 1
+    class: shutter
+    dps:
+      - id: 1
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+      # The device never reports position (no working calibration),
+      # so this DP must not be named "position"/"current_position",
+      # otherwise the cover is stuck in "closed" state.
+      - id: 2
+        type: integer
+        name: broken_position
+  - entity: cover
+    name: Shutter 2
+    class: shutter
+    dps:
+      - id: 4
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+      - id: 5
+        type: integer
+        name: broken_position
+  - entity: cover
+    name: Shutter 3
+    class: shutter
+    dps:
+      - id: 102
+        type: string
+        name: control
+        mapping:
+          - dps_val: open
+            value: open
+          - dps_val: close
+            value: close
+          - dps_val: stop
+            value: stop
+      - id: 103
+        type: integer
+        name: broken_position
+  - entity: select
+    name: Calibration 1
+    icon: "mdi:arrow-collapse-vertical"
+    category: config
+    dps:
+      - id: 3
+        type: string
+        name: option
+        optional: true
+        mapping:
+          - dps_val: start
+            value: Start
+          - dps_val: end
+            value: End
+          - dps_val: null
+            value: Normal operation
+            hidden: true
+  - entity: select
+    name: Calibration 2
+    icon: "mdi:arrow-collapse-vertical"
+    category: config
+    dps:
+      - id: 6
+        type: string
+        name: option
+        optional: true
+        mapping:
+          - dps_val: start
+            value: Start
+          - dps_val: end
+            value: End
+          - dps_val: null
+            value: Normal operation
+            hidden: true
+  - entity: select
+    name: Calibration 3
+    icon: "mdi:arrow-collapse-vertical"
+    category: config
+    dps:
+      - id: 104
+        type: string
+        name: option
+        optional: true
+        mapping:
+          - dps_val: start
+            value: Start
+          - dps_val: end
+            value: End
+          - dps_val: null
+            value: Normal operation
+            hidden: true
+  - entity: light
+    translation_key: backlight
+    dps:
+      - id: 7
+        type: boolean
+        name: switch
+  - entity: select
+    name: Motor reverse mode 1
+    icon: "mdi:sign-direction"
+    category: config
+    dps:
+      - id: 8
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Back
+  - entity: select
+    name: Motor reverse mode 2
+    icon: "mdi:sign-direction"
+    category: config
+    dps:
+      - id: 9
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Back
+  - entity: select
+    name: Motor reverse mode 3
+    icon: "mdi:sign-direction"
+    category: config
+    dps:
+      - id: 105
+        type: string
+        name: option
+        mapping:
+          - dps_val: forward
+            value: Forward
+          - dps_val: back
+            value: Back
+  # DP 101 is a boolean that doesn't fit the per-gang pattern (observed: false).
+  # Toggle settings in the Smart Life app (e.g. child lock) to identify it,
+  # then rename this entity appropriately.
+  - entity: switch
+    name: Unknown (DP 101)
+    category: config
+    dps:
+      - id: 101
+        type: boolean
+        name: switch
