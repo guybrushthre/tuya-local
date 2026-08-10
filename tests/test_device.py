@@ -872,3 +872,55 @@ def test_pause_frees_shared_socket_even_with_siblings(subject, mocker):
     subject.pause()
 
     parent.set_socketPersistent.assert_called_once_with(False)
+
+
+@pytest.mark.asyncio
+async def test_rotate_protocol_resets_stuck_dev_type(subject):
+    """Rotating through 3.2 sets tinytuya's dev_type to device22 permanently.
+
+    tinytuya never reverts it when the version changes again, so later
+    attempts with other versions would use the wrong query format until Home
+    Assistant restarts.
+    """
+    subject._api.dev_type = "device22"
+    subject._api.dev_type_auto = True
+    subject._api_protocol_version_index = 0
+    subject._protocol_configured = "auto"
+
+    await subject._rotate_api_protocol_version()
+
+    assert subject._api.dev_type == "default"
+
+
+@pytest.mark.asyncio
+async def test_rotate_protocol_keeps_explicit_dev_type(subject):
+    """An explicitly configured device22 dev_type must not be reset."""
+    subject._api.dev_type = "device22"
+    subject._api.dev_type_auto = False
+    subject._api_protocol_version_index = 0
+    subject._protocol_configured = "auto"
+
+    await subject._rotate_api_protocol_version()
+
+    assert subject._api.dev_type == "device22"
+
+
+@pytest.mark.asyncio
+async def test_retry_exhaustion_resets_stuck_dev_type(subject, mocker):
+    """A dev_type that failed a whole retry batch is reset to default.
+
+    A spurious device22 auto-detection otherwise leaves every later query in
+    the wrong format, timing out until Home Assistant is restarted.
+    """
+    subject._api.dev_type = "device22"
+    subject._api.dev_type_auto = True
+    subject._api.status.return_value = {
+        "Error": "Timeout Waiting for Device",
+        "Err": "902",
+    }
+
+    await subject._retry_on_failed_connection(
+        lambda: subject._api.status(), "test error"
+    )
+
+    assert subject._api.dev_type == "default"

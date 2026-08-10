@@ -774,6 +774,21 @@ class TuyaLocalDevice(object):
 
                 if i + 1 == connections:
                     self._reset_cached_state()
+                    # If tinytuya auto-detected "device22" it never reverts on
+                    # its own, so a spurious detection (e.g. from a garbled
+                    # response over flaky wifi) leaves every later query in
+                    # the wrong format, timing out until Home Assistant is
+                    # restarted.  The current dev_type just failed a whole
+                    # batch of attempts, so resetting is safe: a genuine
+                    # device22 device is re-detected on the next query.
+                    if self._api.dev_type_auto and self._api.dev_type != "default":
+                        _LOGGER.warning(
+                            "%s resetting tinytuya dev_type from %s to default "
+                            "after repeated failures",
+                            self.name,
+                            self._api.dev_type,
+                        )
+                        self._api.dev_type = "default"
                     self._api_working_protocol_failures += 1
                     if (
                         self._api_working_protocol_failures
@@ -875,6 +890,22 @@ class TuyaLocalDevice(object):
             self._api.disabledetect = False
         else:
             self._api.disabledetect = True
+
+        # tinytuya flips dev_type to "device22" when set to version 3.2, or
+        # when auto-detect sees a "data unvalid" response, but never flips it
+        # back when the version changes again.  Reset it before setting the
+        # new version, so rotating through 3.2 or a spurious detection does
+        # not leave later attempts using the wrong query format until Home
+        # Assistant is restarted.  set_version(3.2) below re-applies
+        # "device22" itself, and genuine device22 devices are re-detected on
+        # the next status query.
+        if self._api.dev_type_auto and self._api.dev_type != "default":
+            _LOGGER.debug(
+                "%s resetting tinytuya dev_type from %s to default",
+                self.name,
+                self._api.dev_type,
+            )
+            self._api.dev_type = "default"
 
         await self._hass.async_add_executor_job(
             self._api.set_version,
