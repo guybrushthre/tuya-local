@@ -1,6 +1,6 @@
 name: Ceiling fan with light
 products:
-  - id: zjqqpvhra3ep0fpk      # replace with YOUR device's product id if it differs
+  - id: zjqqpvhra3ep0fpk
     manufacturer: Hoenofly
     model: Smart Amari
 entities:
@@ -25,16 +25,16 @@ entities:
           min: 0
           max: 1000
         mapping:
+          # If warm/cool comes out reversed, add invert: true
           - target_range:
               min: 2700
               max: 6500
-            # If warm/cool comes out reversed, add:  invert: true
 
   # --- Light mode (work_mode) ------------------------------------------------
   # work_mode lists colour/scene/music but the device has no data DP for them,
   # so it is exposed as a select rather than as light color modes.
   - entity: select
-    name: Light mode
+    translation_key: light_mode
     category: config
     icon: "mdi:palette"
     dps:
@@ -74,7 +74,8 @@ entities:
       - id: 63
         type: string
         optional: true
-        name: direction   # device already reports forward/reverse, no mapping needed
+        # device already reports forward/reverse, no mapping needed
+        name: direction
 
   # --- Fan countdown timer ---------------------------------------------------
   - entity: number
@@ -101,4 +102,3 @@ entities:
       - id: 66
         type: boolean
         name: switch
-

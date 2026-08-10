@@ -4,7 +4,6 @@ products:
     manufacturer: Nisko
 entities:
   - entity: cover
-    name: Curtain
     class: curtain
     dps:
       - id: 1
