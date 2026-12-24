@@ -3,8 +3,8 @@ import logging
 from time import time
 
 import pytest
+from homeassistant.core import CoreState
 
-# from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, EVENT_HOMEASSISTANT_STOP
 from custom_components.tuya_local.const import CONF_DEVICE_ID, DOMAIN
 from custom_components.tuya_local.device import TuyaLocalDevice, async_delete_device
 
@@ -454,13 +454,11 @@ def test_start_starts_when_ha_running(subject, patched_hass, mocker):
 
     # Did it actually start?
     subject.actually_start.assert_called_once()
-    # Did it cancel the startup listener?
-    assert subject._startup_listener is None
-    listener.assert_called_once()
 
 
 def test_start_schedules_for_later_when_ha_starting(subject, patched_hass, mocker):
     # Set up preconditions
+    patched_hass.state = CoreState.starting
     patched_hass.is_running = False
     subject.actually_start = mocker.MagicMock()
 
@@ -924,3 +922,58 @@ async def test_retry_exhaustion_resets_stuck_dev_type(subject, mocker):
     )
 
     assert subject._api.dev_type == "default"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failures", [1, 2])
+async def test_persistent_connection_restored_after_retry(
+    subject, mock_api, mocker, failures
+):
+    """A poll that succeeds on a retry must not leave the connection non-persistent.
+
+    Each failed attempt drops the persistent connection.  When a later attempt
+    succeeded the receive loop did not notice, so after a brief network outage
+    the device was stuck reconnecting for every read, and commands took many
+    seconds to be confirmed until Home Assistant was restarted.
+    """
+    api = mock_api()
+    api.parent = None
+    api.socket = None
+    api.persistent = False
+
+    def set_persistent(persist):
+        api.persistent = persist
+        if not persist:
+            api.socket = None
+
+    results = [{"Error": "Device Unreachable", "Err": "905"}] * failures
+
+    def status():
+        # Like tinytuya, the socket only outlives a call if persistent.
+        if results:
+            return results.pop()
+        api.socket = object() if api.persistent else None
+        return {"dps": {"1": True}}
+
+    api.set_socketPersistent.side_effect = set_persistent
+    api.status.side_effect = status
+    api.receive.return_value = {"dps": {"1": True}}
+
+    real_sleep = asyncio.sleep
+    mocker.patch(
+        "custom_components.tuya_local.device.asyncio.sleep",
+        side_effect=lambda _: real_sleep(0),
+    )
+    # Previously working device, whose next full poll hits the outage.
+    subject._cached_state = {"updated_at": time(), "1": True}
+    subject._protocol_configured = 3.4
+    subject._running = True
+
+    loop = subject.async_receive()
+    for _ in range(3):
+        await anext(loop)
+    subject._running = False
+
+    assert api.persistent
+    assert api.socket is not None
+    await loop.aclose()

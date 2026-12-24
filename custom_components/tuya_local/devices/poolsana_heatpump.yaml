@@ -6,7 +6,6 @@ products:
   - id: zwmuxensvaoxc8n5
     manufacturer: Lyfco
     model: 9kW
-    name: Lyfco 9kW Pool Heat Pump
 entities:
   - entity: climate
     translation_key: pool_heatpump
@@ -67,7 +66,7 @@ entities:
             value: comfort
   - entity: sensor
     class: temperature
-    name: Outlet temperature
+    translation_key: outlet_temperature
     category: diagnostic
     dps:
       - id: 25

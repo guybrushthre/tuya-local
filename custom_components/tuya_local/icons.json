@@ -43,6 +43,12 @@
             },
             "salt": {
                 "default": "mdi:salt"
+            },
+            "water_flow": {
+                "default": "mdi:water-pump",
+                "state": {
+                    "off": "mdi:water-pump-off"
+                }
             }
         },
         "button": {
@@ -125,6 +131,22 @@
                             "heat": "mdi:fire",
                             "floor_cool": "mdi:snowflake-melt",
                             "floor_heat": "mdi:heat-wave"
+                        }
+                    }
+                }
+            },
+            "fireplace": {
+                "default": "mdi:fireplace",
+                "state": {
+                    "off": "mdi:fireplace-off"
+                },
+                "state_attributes": {
+                    "preset_mode": {
+                        "state": {
+                            "low": "mdi:signal-cellular-1",
+                            "medium": "mdi:signal-cellular-2",
+                            "high": "mdi:signal-cellular-3",
+                            "flame_only": "mdi:fireplace"
                         }
                     }
                 }
@@ -267,7 +289,7 @@
                             "auto": "mdi:fan-auto",
                             "manual": "mdi:hand-back-left",
                             "sleep": "mdi:sleep",
-                            "low": "mdi:fan-speed--1",
+                            "low": "mdi:fan-speed-1",
                             "medium": "mdi:fan-speed-2",
                             "high": "mdi:fan-speed-3",
                             "strong": "mdi:weather-hurricane",
@@ -326,7 +348,7 @@
                             "program": "mdi:calendar-clock",
                             "high": "mdi:fan-speed-3",
                             "medium": "mdi:fan-speed-2",
-                            "low": "mdi:fan-speed--1",
+                            "low": "mdi:fan-speed-1",
                             "off": "mdi:fan-off"
                         }
                     }
@@ -360,6 +382,9 @@
         "event": {
             "alarm": {
                 "default": "mdi:alarm-bell"
+            },
+            "notification": {
+                "default": "mdi:message-alert"
             }
         },
         "humidifier": {
@@ -792,6 +817,12 @@
             "ambient_temperature": {
                 "default": "mdi:sun-thermometer"
             },
+            "inlet_temperature": {
+                "default": "mdi:water-thermometer"
+            },
+            "outlet_temperature": {
+                "default": "mdi:water-thermometer"
+            },
             "cleanliness": {
                 "default": "mdi:biohazard",
                 "state": {
@@ -826,6 +857,16 @@
                     "empty": "mdi:gauge-empty",
                     "low": "mdi:gauge-low",
                     "full": "mdi:gauge-full"
+                }
+            },
+            "sd_status": {
+                "default": "mdi:micro-sd",
+                "state": {
+                    "fault": "mdi:content-save-alert",
+                    "missing": "mdi:content-save-off",
+                    "formatting": "mdi:content-save-cog",
+                    "unformatted": "mdi:content-save-alert",
+                    "full": "mdi:content-save-all"
                 }
             },
             "status": {
@@ -979,6 +1020,9 @@
                     "on": "mdi:fuse",
                     "off": "mdi:fuse-off"
                 }
+            },
+            "camera_record": {
+                "default": "mdi:record-rec"
             },
             "do_not_disturb": {
                 "default": "mdi:bell-sleep",

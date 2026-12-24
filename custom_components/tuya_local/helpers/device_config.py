@@ -1023,6 +1023,7 @@ class TuyaDpsConfig:
         """Return the dps values that would be set when setting to value"""
         result = value
         dps_map = {}
+        side_effects = {}
 
         if pending_map is None:
             pending_map = {}
@@ -1087,8 +1088,8 @@ class TuyaDpsConfig:
                             cond.get("dps_val", device.get_property(c_dps.id)),
                             device,
                         )
-                        dps_map.update(
-                            c_dps.get_values_to_set(device, c_val, pending_map)
+                        side_effects = c_dps.get_values_to_set(
+                            device, c_val, pending_map
                         )
 
                 # Allow simple conditional mapping overrides
@@ -1203,6 +1204,14 @@ class TuyaDpsConfig:
                 result = self.encode_value(result.to_bytes(length, endianness))
 
         dps_map[self.id] = self._correct_type(result)
+        # Add side effects AFTER the current dp, as some devices are sensitive to order,
+        # and this allows control of the order in the config.
+        if side_effects:
+            # If condition set this by side effect, the current dp value has priority
+            if self.id in side_effects:
+                del side_effects[self.id]
+            dps_map.update(side_effects)
+
         return dps_map
 
     def icon_rule(self, device):
@@ -1229,14 +1238,15 @@ def available_configs():
     """
     seen = set()
     for directory in _config_dirs():
-        for direntry in scandir(directory):
-            if (
-                direntry.is_file()
-                and fnmatch(direntry.name, "*.yaml")
-                and direntry.name not in seen
-            ):
-                seen.add(direntry.name)
-                yield direntry.name
+        with scandir(directory) as entries:
+            for direntry in entries:
+                if (
+                    direntry.is_file()
+                    and fnmatch(direntry.name, "*.yaml")
+                    and direntry.name not in seen
+                ):
+                    seen.add(direntry.name)
+                    yield direntry.name
 
 
 def possible_matches(dps, product_ids=None):
